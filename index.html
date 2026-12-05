@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            align-items: center;
+            justify-content: center;
+        }
+        #catalogue {
+            display: grid;
+            grid-template-columns: 20% 20% 20% 20% 20%;
+        }
+        #catalogue div {
+            margin: 2%;
+            padding: 2%;
+            background-color: gainsboro;
+            border-radius: 4px;
+            font-weight: bold;
+            padding-bottom: 4%;
+        }
+        #catalogue div img {
+            max-width: 100%;
+            height: auto;
+        }
+        #catalogue div img {
+            max-width: 100%;
+            height: auto;
+        }
+        .bad{
+            color: red;
+        }
+        .good{
+            color:green;
+        }
+        .avg{
+            color:goldenrod;
+        }
+        #catalogue div:hover {
+            background-color: #E0D6D6;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="stats">
+    </div>
+    <button id="filterall">All movies</button>
+    <button id="filterwatched">Watched movies</button>
+    <button id="filterunwatched">Unwatched movies</button>
+    <br>
+    <button id="sorttitle">Sort by title</button>
+    <button id="sortyear">Sort by year</button>
+    <button id="sortrating">Sort by rating</button>
+    <div id="catalogue">
+    </div>
+    <template id="template">
+        <div>
+            <img src="{{poster}}">
+            <h1>{{title}}</h1>
+            <h2>{{#watched}}Watched{{/watched}}{{^watched}}Not watched{{/watched}}</h2>
+            Released in {{year}}<br>Genre: {{genre}}<br>{{#good}}<span class="good">{{/good}}{{#bad}}<span class="bad">{{/bad}}{{#avg}}<span class="avg">{{/avg}}Rating: {{rating}}</span><br><br>{{desc}}<br><br>{{actors}}
+        </div>
+    </template>
+    <template id="stattemp">
+        <div>
+            <h3>Total movies: {{total}}<br>Watched movies: {{watched}}<br>Average rating: {{average}}</h3>
+        </div>
+    </template>
+    
+    <script src="mustache.min.js"></script>
+    <script>
+        let movies = [
+            {
+                title: 'The Godfather',
+                year: 1972,
+                genre: 'Gangster film',
+                rating: 9.7,
+                poster: 'godfather.jpg',
+                desc: 'The aging patriarch of an organized crime dynasty transfers control of his clandestine empire to his reluctant son.',
+                watched: true,
+                actors: ['Marlon Brando', 'Al Pacino', 'Robert Duvall']
+            },
+            {
+                title: 'Back to the Future',
+                year: 1985,
+                genre: 'Science fiction',
+                rating: 9.3,
+                poster: 'backtothefuture.jpg',
+                desc: 'Marty McFly, a 17-year-old high school student, is accidentally sent 30 years into the past in a time-traveling DeLorean invented by his close friend, the maverick scientist Doc Brown.',
+                watched: true,
+                actors: ['Michael J. Fox', 'Christopher Lloyd', 'Lea Thompson']
+            },
+            {
+                title: 'The Truman Show',
+                year: 1998,
+                genre: 'Comedy-drama',
+                rating: 9.4,
+                poster: 'trumanshow.jpg',
+                desc: 'An insurance salesman begins to suspect that his whole life is actually some sort of reality TV show.',
+                watched: true,
+                actors: ['Jim Carrey', 'Ed Harris', 'Laura Linney']
+            },
+            {
+                title: 'Inception',
+                year: 2010,
+                genre: 'Science fiction',
+                rating: 9.5,
+                poster: 'inception.jpg',
+                desc: 'A skilled thief who steals secrets through dream-sharing technology is given a chance to have his criminal history erased if he can perform an impossible task: inception.',
+                watched: true,
+                actors: ['Leonardo DiCaprio', 'Joseph Gordon-Levitt', 'Elliot Page']
+            },
+            {
+                title: 'The Dark Knight',
+                year: 2008,
+                genre: 'Action',
+                rating: 9.6,
+                poster: 'darkknight.jpg',
+                desc: 'Batman faces his greatest challenge when the Joker emerges to create chaos and threaten Gotham City.',
+                watched: true,
+                actors: ['Christian Bale', 'Heath Ledger', 'Aaron Eckhart']
+            },
+            {
+                title: 'Interstellar',
+                year: 2014,
+                genre: 'Science fiction',
+                rating: 9.5,
+                poster: 'interstellar.jpg',
+                desc: 'A team of explorers travels beyond this galaxy to discover whether mankind has a future among the stars.',
+                watched: true,
+                actors: ['Matthew McConaughey', 'Anne Hathaway', 'Jessica Chastain']
+            },
+            {
+                title: 'Forrest Gump',
+                year: 1994,
+                genre: 'Drama',
+                rating: 9.4,
+                poster: 'forrestgump.jpg',
+                desc: 'The story of a kind-hearted man with a low IQ who unexpectedly witnesses and influences several defining moments in American history.',
+                watched: false,
+                actors: ['Tom Hanks', 'Robin Wright', 'Gary Sinise']
+            },
+            {
+                title: 'The Matrix',
+                year: 1999,
+                genre: 'Science fiction',
+                rating: 9.4,
+                poster: 'matrix.jpg',
+                desc: 'A computer programmer discovers that reality is a simulated world controlled by machines and joins a rebellion to fight back.',
+                watched: true,
+                actors: ['Keanu Reeves', 'Laurence Fishburne', 'Carrie-Anne Moss']
+            },
+            {
+                title: 'Pulp Fiction',
+                year: 1994,
+                genre: 'Crime',
+                rating: 9.3,
+                poster: 'pulpfiction.jpg',
+                desc: 'The lives of two hitmen, a boxer, a gangster and his wife intertwine in a series of crime stories in Los Angeles.',
+                watched: false,
+                actors: ['John Travolta', 'Samuel L. Jackson', 'Uma Thurman']
+            },
+            {
+                title: 'Gladiator',
+                year: 2000,
+                genre: 'Historical drama',
+                rating: 9.2,
+                poster: 'gladiator.jpg',
+                desc: 'A betrayed Roman general becomes a gladiator and seeks revenge against the corrupt emperor who murdered his family.',
+                watched: false,
+                actors: ['Russell Crowe', 'Joaquin Phoenix', 'Connie Nielsen']
+            }
+        ];
+        let watchedmovies=0, avg=0;
+        for (let i = 0; i<movies.length;i++)
+        {
+            if (movies[i].watched)
+                watchedmovies++;
+            avg+=movies[i].rating;
+        }
+        avg/=movies.length;
+        let stats = {
+            total: movies.length,
+            watched: watchedmovies,
+            average: avg
+        }
+
+        function filter(type)
+        {
+            let list = document.querySelector("#catalogue");
+            let template = document.querySelector("#template").innerHTML;
+            length=document.querySelectorAll("#catalogue div").length;
+            for (let i = 0; i < length;i++)
+            {
+                list.children[0].remove();
+            }
+            for (let i = 0; i < movies.length; i++) { 
+                const movie = movies[i];
+                let html = Mustache.render(template, movie);
+                if ((movie.watched&&type==1)||(!movie.watched&&type==-1)||type==0)
+                {
+                    list.insertAdjacentHTML("beforeend", html);
+                }
+            }
+        }
+        function sort(type)
+        {
+            for (let i = 0;i<movies.length;i++)
+            {
+                for (let j = 0;j<movies.length-i-1;j++)
+                {
+                    if ((movies[j].title>movies[j+1].title && type==1)||(movies[j].year<movies[j+1].year && type==2)||(movies[j].rating<movies[j+1].rating && type==3))
+                    {
+                        let temp=movies[j];
+                        movies[j]=movies[j+1];
+                        movies[j+1]=temp;
+                    }
+                }
+            }
+        }
+
+
+        const stat = document.querySelector("#stats");
+        let stattemp=document.querySelector("#stattemp").innerHTML;
+        let stathtml = Mustache.render(stattemp, stats);
+        stat.insertAdjacentHTML("beforeend", stathtml);
+        let list = document.querySelector("#catalogue");
+        let template = document.querySelector("#template").innerHTML;
+        for (let i = 0; i < movies.length; i++) { 
+            const movie = movies[i];
+            movie.bad=movie.rating<5;
+            movie.good=movie.rating>7;
+            movie.avg=!movie.bad&&!movie.good;
+            let html = Mustache.render(template, movie);
+            list.insertAdjacentHTML("beforeend", html);
+        }
+
+        let filttype=0;
+        let filterall = document.querySelector("#filterall");
+        let filterwatched = document.querySelector("#filterwatched");
+        let filterunwatched = document.querySelector("#filterunwatched");
+        let sorttitle = document.querySelector("#sorttitle");
+        let sortyear = document.querySelector("#sortyear");
+        let sortrating = document.querySelector("#sortrating");
+        filterall.addEventListener("click", function () {
+            filter(0);
+            filttype=0;
+        });
+        filterwatched.addEventListener("click", function () {
+            filter(1);
+            filttype=1;
+        });
+        filterunwatched.addEventListener("click", function () {
+            filter(-1);
+            filttype=-1;
+        });
+        sorttitle.addEventListener("click", function () {
+            sort(1);
+            filter(filttype);
+        });
+        sortyear.addEventListener("click", function () {
+            sort(2);
+            filter(filttype);
+        });
+        sortrating.addEventListener("click", function () {
+            sort(3);
+            filter(filttype);
+        });
+    </script>
+</body>
+
+</html>
